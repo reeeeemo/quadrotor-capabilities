@@ -380,7 +380,14 @@ class DroneEnv(VecEnv):
         ### mimic rotating 2D lidar for obstacles using exact sectors ###
         # 0 to 1 normalization scheme
         def get_lidar_scan():
-            ranges = self._lidar.measure(self._grid.obj_xyz[i], xyz, yaw)
+            tree_ranges = self._lidar.measure(self._grid.obj_xyz[i], xyz, yaw)
+            
+            ground_xy = self._grid.visibility_cell_pts[i].reshape(len(i), -1, 2)
+            ground_z = self._grid.ground_visibility_pts[i].reshape(len(i), -1)
+            ground_pts = np.concatenate([ground_xy, ground_z[..., None]], axis=-1)
+            ground_ranges = self._lidar.measure_ground(R_np, ground_pts, xyz)
+            
+            ranges = np.minimum(tree_ranges, ground_ranges)
             self._lidar_ranges[i] = ranges
 
             #h = self._lidar.range_radius / 2

@@ -17,7 +17,7 @@ class Drone():
     """
     def __init__(self, num_envs: int = 1):
         ### drone internal variables ###
-        self.init_mass = 2.0
+        self.init_mass = 2.0 
         self.init_c = torch.tensor([0.1, 0.1, 0.2], dtype=torch.float32)
         self.mass = torch.full((num_envs,), self.init_mass, dtype=torch.float32)
         self.J = torch.diag(torch.tensor([0.0217, 0.0217, 0.04], dtype=torch.float32))  # moments of inertia
@@ -28,7 +28,7 @@ class Drone():
         ### sim / controller params ###
         self.num_envs = num_envs
         self.dt = 0.02  # 50 Hz deltatime
-        self.f_max = 10  # max force on each motor allocated
+        self.f_max = 8.55 #10  # max force on each motor allocated
         self.max_rads = 6 #6  # to scale body rates on
         self.kappa = 0.015  # yaw torque per N of motor
         self.L = 0.25  # arm length

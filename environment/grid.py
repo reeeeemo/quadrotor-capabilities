@@ -107,6 +107,7 @@ class Grid:
         sub_x = X[..., None] + ox.ravel()
         sub_y = Y[..., None] + oy.ravel()
         self.visibility_cell_pts = np.stack([sub_x, sub_y], axis=-1)  # n_envs, n_rows, n_cols, 9, 2
+        self.ground_visibility_pts = np.zeros((self.n_envs, self.n_rows, self.n_cols, 9))
  
         ### heightmap variables ###
         self.noiser = PerlinNoise(seed=5)
@@ -139,6 +140,9 @@ class Grid:
                 amplitude=self.terrain_amp[k],
                 frequency=self.terrain_freq[k],
             ).reshape(self.n_rows, self.n_cols)
+        self.ground_visibility_pts[i] = np.repeat(
+            -self.cell_heights[i][..., None], 9, axis=-1
+        )
 
         self.generate_objects(i)
         

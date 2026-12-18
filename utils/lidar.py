@@ -24,3 +24,43 @@ class RPlidar:
         overlap = np.abs(difference) <= half_w[:, None, :] + width
         overlap &= _range[:, None, :] <= self.range_radius
         return np.where(overlap, _range[:, None, :], self.range_radius).min(axis=-1)
+
+    def measure_ground(self, R: np.ndarray, ground_pts: np.ndarray, drone_pos: np.ndarray, plane_tol: float = 0.15):
+        n_envs = len(drone_pos)
+        ranges = np.full(
+            (n_envs, self.n_sectors),
+            self.range_radius,
+            dtype=np.float32
+        )
+        near = (
+            np.linalg.norm(
+                ground_pts[..., :2] - drone_pos[:, None, :2],
+                axis=-1
+            ) <= self.range_radius
+        )
+        env_ids, pt_ids = np.nonzero(near)
+        if env_ids.size == 0:
+            return ranges
+        
+        rel_world = ground_pts[env_ids, pt_ids] - drone_pos[env_ids]
+        rel_body = np.einsum("nji,nj->ni", R[env_ids], rel_world)
+        
+        distance = np.linalg.norm(rel_body, axis=-1)
+        valid = (
+            (np.abs(rel_body[:, 2]) <= plane_tol) & (distance <= self.range_radius)
+        )
+        if not np.any(valid):
+            return ranges
+        
+        bearing = np.arctan2(rel_body[:, 1], rel_body[:, 0])
+        sector_width = 2 * np.pi / self.n_sectors
+        sectors = (
+            np.rint(np.mod(bearing, 2*np.pi) / sector_width).astype(np.intp)
+            % self.n_sectors
+        )
+        np.minimum.at(
+            ranges,
+            (env_ids[valid], sectors[valid]),
+            distance[valid],
+        )
+        return ranges
