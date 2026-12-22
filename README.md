@@ -8,8 +8,8 @@ The project's purpose, system design, and research directions are described in t
 
 Independent tasks to supplement this research can be found in the following links:
 
-- [Forestry Survey](https://reeeeemo.github.io/uav-lawn-rl/FORESTRY_SURVEY.html)
-- [World Models](https://reeeeemo.github.io/uav-lawn-rl/WORLD_MODELS.html)
+- [Forestry Survey](https://reeeeemo.github.io/quadrotor-capabilities/FORESTRY_SURVEY.html)
+- [World Models](https://reeeeemo.github.io/quadrotor-capabilities/WORLD_MODELS.html)
 
 ## Run the simulator
 
