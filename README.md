@@ -4,7 +4,7 @@
 
 ## Project overview
 
-The project's purpose, system design, and research directions are described in the [Quadrotor Capabilities overview](https://reeeeemo.github.io/uav-lawn-rl/FUNCTIONAL_SPEC.html).
+The project's purpose, system design, and research directions are described in the [Quadrotor Capabilities overview](https://reeeeemo.github.io/quadrotor-capabilities/FUNCTIONAL_SPEC.html).
 
 Independent tasks to supplement this research can be found in the following links:
 
