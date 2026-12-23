@@ -40,6 +40,7 @@ class Drone():
         self.ki = 0.01
         self.kd = 0.003
         self.int_limit = 0.1  # torque limit
+        self.radius = 0.4  # area of collision around drone
 
         ### drone state vars ###
         self.xyz = torch.zeros((num_envs, 3), dtype=torch.float32)

@@ -6,7 +6,7 @@ import torch
 import uuid
 from glob import glob
 
-from environment.env import DroneEnv
+from environment.survey_env import DroneSurveyEnv
 from utils.loggers.drone_logger import DroneLogger
 from utils.normalize import SelectiveVecNormalize
 
@@ -91,7 +91,7 @@ def main():
         init_poly = np.array([[0,0],[58,8],[52,42],[6,34]], dtype=np.float32)
         env = SelectiveVecNormalize.load(
             wn_path, 
-            DroneEnv(
+            DroneSurveyEnv(
                 init_polygon=init_poly, 
                 num_envs=1, 
                 init_objs=45,

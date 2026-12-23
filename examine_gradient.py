@@ -4,8 +4,6 @@ from glob import glob
 
 from utils.loggers.grad_plotter import GradPlotter
 
-import matplotlib.pyplot as plt
-
 
 def get_args():
     parser = argparse.ArgumentParser()

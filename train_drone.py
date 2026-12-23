@@ -6,8 +6,8 @@ from pathlib import Path
 import torch
 import uuid
 
-from environment.env import DroneEnv
-from environment.env import OBSTACLES
+from environment.survey_env import DroneSurveyEnv
+from environment.survey_env import OBSTACLES
 
 from utils.normalize import SelectiveVecNormalize
 
@@ -41,7 +41,7 @@ def main():
     dir_path = Path(__file__).resolve().parent / args.save_dir / str(uuid.uuid4())
     dir_path.mkdir(parents=True, exist_ok=True)
 
-    _env = DroneEnv(
+    _env = DroneSurveyEnv(
         init_polygon=np.array([[0,0],[58,8],[52,42],[6,34]], dtype=np.float32), 
         num_envs=args.envs,
         init_objs=15,

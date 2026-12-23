@@ -1,6 +1,6 @@
-from stable_baselines3.common.callbacks import BaseCallback, EvalCallback
+from stable_baselines3.common.callbacks import BaseCallback
 import numpy as np
-from environment.env import XY, ELEV, ROT, LIN_VEL, ANG_VEL, PREV_A, OBSTACLES
+from environment.survey_env import XY, ELEV, ROT, LIN_VEL, ANG_VEL, PREV_A, OBSTACLES
 
 GROUPS = {
     "XY": XY, 
