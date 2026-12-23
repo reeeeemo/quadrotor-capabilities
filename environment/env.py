@@ -19,6 +19,7 @@ class DroneEnv(VecEnv):
             need_cam: bool = False, 
             need_lidar: bool = False, 
             max_memory_space: int = 500,
+            gamma: float = 0.999
          ):
         self._wrapper = Drone(num_envs)
 
@@ -51,7 +52,7 @@ class DroneEnv(VecEnv):
         self._done_reason = ["" for _ in range(self.num_envs)]
         self._cur_episodes = np.zeros((self.num_envs,), dtype=np.int16)
         self._domain_rand = False
-        self.gamma = 0.999
+        self.gamma = gamma
 
         ### drone addons ###
         self._lidar = None

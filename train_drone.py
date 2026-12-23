@@ -7,6 +7,7 @@ import torch
 import uuid
 
 from environment.survey_env import DroneSurveyEnv
+from environment.hover_env import DroneHoverEnv
 from environment.survey_env import OBSTACLES
 
 from utils.normalize import SelectiveVecNormalize
@@ -17,6 +18,8 @@ TOTAL_TIMESTEPS = int(6e7)
 def get_args():
     parser = argparse.ArgumentParser()
 
+    parser.add_argument('--task', type=str, choices=["survey", "hover"], default="survey",
+                        help="what drone task to perform")
     parser.add_argument('--seed', type=int, default=0,
                         help="random seed")
     parser.add_argument('--save_dir', type=str, default="./saved",
@@ -41,17 +44,31 @@ def main():
     dir_path = Path(__file__).resolve().parent / args.save_dir / str(uuid.uuid4())
     dir_path.mkdir(parents=True, exist_ok=True)
 
-    _env = DroneSurveyEnv(
-        init_polygon=np.array([[0,0],[58,8],[52,42],[6,34]], dtype=np.float32), 
-        num_envs=args.envs,
-        init_objs=15,
-        max_objs_target=120
-    )
+    ### get drone task and any normalization details ###
+    excluded_indices = None
+    gamma = 0.99
+
+    if args.task == "survey":
+        excluded_indices = range(OBSTACLES.start, OBSTACLES.stop)
+        gamma = 0.999
+        _env = DroneSurveyEnv(
+            init_polygon=np.array([[0,0],[58,8],[52,42],[6,34]], dtype=np.float32), 
+            num_envs=args.envs,
+            init_objs=15,
+            max_objs_target=120,
+            gamma=gamma
+        )
+    elif args.task == "hover":
+        _env = DroneHoverEnv(num_envs=args.envs)
+    else:
+        raise ValueError("task is either 'survey' or 'hover'")
+
     if args.wn:
         env = SelectiveVecNormalize.load(args.wn, _env)
     else:
-        env = SelectiveVecNormalize(_env, exclude_indices=range(OBSTACLES.start, OBSTACLES.stop))
-    
+        env = SelectiveVecNormalize(_env, exclude_indices=excluded_indices)
+
+    ### train loaded or new model depending on weights provided ###
     if args.w is not None:
         model = PPO.load(args.w, env=env)
         np.random.seed(args.seed)
@@ -64,7 +81,7 @@ def main():
                             net_arch=dict(pi=[256,256], vf=[256,256])),
             env=env,
             gae_lambda=0.95,
-            gamma=0.999,
+            gamma=gamma,
             n_steps=2048,
             ent_coef=0.006,
             learning_rate=1e-4,
@@ -78,7 +95,7 @@ def main():
             seed=args.seed     
         )
 
-    callbacks = [ConfLogger()]
+    callbacks = [ConfLogger()] if args.task == "survey" else []
     if args.examine_grad:
         callbacks.append(GradLogger(save_dir=dir_path))
     model.learn(

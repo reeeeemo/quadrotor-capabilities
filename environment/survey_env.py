@@ -23,7 +23,8 @@ class DroneSurveyEnv(DroneEnv):
             num_envs: int = 10, 
             init_objs: int = 0, 
             max_objs_target: int = 66, 
-            max_memory_space: int = 500
+            max_memory_space: int = 500,
+            gamma=0.999,
          ):
         # OBSERVATIONS:
         # [dx, dy] drone relative to target cell
@@ -38,7 +39,7 @@ class DroneSurveyEnv(DroneEnv):
         super().__init__(
             num_obs=OBSTACLES.stop, num_act=4, ep_limit=6000, 
             num_envs=num_envs, need_cam=True, need_lidar=True, 
-            max_memory_space=max_memory_space
+            max_memory_space=max_memory_space, gamma=gamma
         )
 
         ### OBSTACLES ###
