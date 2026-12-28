@@ -36,7 +36,7 @@ class ConfLogger(BaseCallback):
     def _on_step(self):
         for k, (info, done) in enumerate(zip(self.locals["infos"], self.locals["dones"])):
             if done:
-                self.vals.setdefault(info["termination_reason"], []).append(info["terminal_conf_mean"])
+                self.vals.setdefault(info["termination_reason"], []).append(info.get("terminal_conf_mean", np.nan))
         return True
     
     def _on_rollout_end(self):
@@ -53,7 +53,8 @@ class ConfLogger(BaseCallback):
         
         venv = self.training_env.venv
         venv.curriculum_callback()
-        self.logger.record("curriculum/obj_cap", venv._grid.obj_cap)
+        if getattr(venv, "_grid", None) is not None:
+            self.logger.record("curriculum/obj_cap", venv._grid.obj_cap)
 
 
 class GradLogger(BaseCallback):

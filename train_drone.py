@@ -12,7 +12,7 @@ from environment.survey_env import OBSTACLES
 
 from utils.normalize import SelectiveVecNormalize
 
-TOTAL_TIMESTEPS = int(6e7)
+TOTAL_TIMESTEPS = int(2e7)
 
 
 def get_args():
@@ -47,10 +47,16 @@ def main():
     ### get drone task and any normalization details ###
     excluded_indices = None
     gamma = 0.99
+    ent_coef = 0.003
+    pi = [64, 64]
+    vf = [64, 64]
 
     if args.task == "survey":
         excluded_indices = range(OBSTACLES.start, OBSTACLES.stop)
         gamma = 0.999
+        ent_coef = 0.006
+        pi = [256, 256]
+        vf = [256, 256]
         _env = DroneSurveyEnv(
             init_polygon=np.array([[0,0],[58,8],[52,42],[6,34]], dtype=np.float32), 
             num_envs=args.envs,
@@ -78,12 +84,12 @@ def main():
             tensorboard_log=str(dir_path),
             policy="MlpPolicy",
             policy_kwargs=dict(activation_fn=torch.nn.ReLU,
-                            net_arch=dict(pi=[256,256], vf=[256,256])),
+                            net_arch=dict(pi=pi, vf=vf)),
             env=env,
             gae_lambda=0.95,
             gamma=gamma,
             n_steps=2048,
-            ent_coef=0.006,
+            ent_coef=ent_coef,
             learning_rate=1e-4,
             vf_coef=0.5,
             max_grad_norm=0.5,
@@ -95,7 +101,7 @@ def main():
             seed=args.seed     
         )
 
-    callbacks = [ConfLogger()] if args.task == "survey" else []
+    callbacks = [ConfLogger()]
     if args.examine_grad:
         callbacks.append(GradLogger(save_dir=dir_path))
     model.learn(
