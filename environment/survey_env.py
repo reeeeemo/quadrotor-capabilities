@@ -216,7 +216,7 @@ class DroneSurveyEnv(DroneEnv):
             -0.001 * np.linalg.norm(self._obs[~self._done, ANG_VEL], axis=1) +
             -0.01 * excess_change
         )
-
+    
     def _compute_observations(self, action: np.ndarray, drone_state: tuple, i: list[int] = None):
         """Compute observations of drone state / telemetry data."""
         if i is None:
